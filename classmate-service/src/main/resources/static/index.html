@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Buddy Finder</title>
+    <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+<main class="page-shell">
+    <header class="hero">
+        <p class="eyebrow">Study better together</p>
+        <h1>Buddy Finder</h1>
+        <p>Find classmates who share your interests, discover a useful study resource, and make a connection.</p>
+    </header>
+
+    <section class="panel" aria-labelledby="classmate-heading">
+        <div class="section-heading">
+            <h2 id="classmate-heading">Find classmates</h2>
+            <p>Search by a class subject or a classmate's name.</p>
+        </div>
+        <form id="classmate-search-form" class="search-form">
+            <label for="match-type">Search by</label>
+            <select id="match-type" name="type">
+                <option value="subject">Subject</option>
+                <option value="name">Name</option>
+            </select>
+            <label for="match-query" class="visually-hidden">Search query</label>
+            <input id="match-query" name="query" type="search" placeholder="e.g. Computer Science" required>
+            <button type="submit">Search</button>
+        </form>
+        <p id="classmate-status" class="status" role="status" aria-live="polite"></p>
+        <div id="student-results" class="student-grid"></div>
+    </section>
+
+    <section class="panel" aria-labelledby="resource-heading">
+        <div class="section-heading">
+            <h2 id="resource-heading">Find a study resource</h2>
+            <p>Look up a book related to the subject you are studying.</p>
+        </div>
+        <form id="resource-form" class="search-form resource-form">
+            <label for="resource-subject">Subject</label>
+            <input id="resource-subject" name="subject" type="search" placeholder="e.g. Mathematics" required>
+            <button type="submit">Find resource</button>
+        </form>
+        <p id="resource-status" class="status" role="status" aria-live="polite"></p>
+        <div id="resource-result" class="resource-card" aria-live="polite"></div>
+    </section>
+</main>
+<script src="/script.js"></script>
+</body>
+</html>

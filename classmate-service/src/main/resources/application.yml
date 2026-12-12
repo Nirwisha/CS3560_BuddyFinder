@@ -1,0 +1,20 @@
+server:
+  port: 8081
+spring:
+  application:
+    name: classmate-service
+  rabbitmq:
+    host: localhost
+    port: 5672
+    publisher-confirm-type: correlated
+    connection-timeout: 2s
+    template:
+      receive-timeout: 2s
+app:
+  rabbit:
+    queue: classmate.connections
+    confirmation-timeout-ms: 2000
+  open-library:
+    base-url: https://openlibrary.org/search.json
+    connect-timeout-ms: 2000
+    read-timeout-ms: 3000
