@@ -20,7 +20,12 @@ public class ClassmateService {
         MatchingStrategy strategy = strategyFactory.createStrategy(type);
         return catalog.findAll().stream().filter(student -> strategy.matches(student, query)).toList();
     }
-    public StudyResource findResource(String subject) { return resourceProvider.findResource(subject); }
+    public StudyResource findResource(String subject) {
+        boolean subjectExists = catalog.findAll().stream()
+                .anyMatch(student -> student.subject().equalsIgnoreCase(subject.trim()));
+        if (!subjectExists) throw new SubjectNotFoundException(subject);
+        return resourceProvider.findResource(subject);
+    }
     public ConnectionRequest connect(String studentId) {
         Student student = catalog.findById(studentId).orElseThrow(() -> new StudentNotFoundException(studentId));
         ConnectionRequest request = new ConnectionRequestBuilder().setStudent(student).build();

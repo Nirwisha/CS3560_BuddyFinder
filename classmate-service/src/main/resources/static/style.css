@@ -53,7 +53,8 @@ input, select { padding: 8px 11px; border: 1px solid #cfc2e0; color: inherit; ba
 input:focus, select:focus { outline: 3px solid #e5d7f5; border-color: #8064a9; }
 button { padding: 8px 18px; border: 0; color: #fff; background: #694b91; font-weight: bold; cursor: pointer; }
 button:hover { background: #553879; }
-button:disabled { cursor: wait; opacity: .65; }
+button.loading { cursor: wait; opacity: .65; }
+button.completed, button.completed:hover { color: #245b3b; background: #ccebd7; cursor: default; opacity: 1; }
 
 .status { min-height: 24px; margin: 18px 0 8px; color: #70677e; }
 .status.error { color: #a63e54; }

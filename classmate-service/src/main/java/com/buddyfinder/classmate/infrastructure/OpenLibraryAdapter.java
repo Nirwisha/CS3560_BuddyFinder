@@ -7,6 +7,7 @@ import com.buddyfinder.classmate.domain.UpstreamUnavailableException;
 import com.fasterxml.jackson.databind.JsonNode;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.web.client.RestTemplateBuilder;
+import org.springframework.http.ResponseEntity;
 import org.springframework.http.client.SimpleClientHttpRequestFactory;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.RestTemplate;
@@ -35,7 +36,10 @@ public class OpenLibraryAdapter implements ResourceProvider {
     @Override
     public StudyResource findResource(String subject) {
         try {
-            JsonNode response = restTemplate.getForObject(baseUrl + "?q={subject}&limit=1", JsonNode.class, subject);
+            String searchQuery = recommendedSearchQuery(subject);
+            ResponseEntity<JsonNode> apiResponse = restTemplate.getForEntity(
+                    baseUrl + "?q={subject}&limit=1", JsonNode.class, searchQuery);
+            JsonNode response = apiResponse.getBody();
             JsonNode docs = response == null ? null : response.path("docs");
             if (docs == null || !docs.isArray() || docs.isEmpty()) throw new ResourceNotFoundException(subject);
             String title = docs.get(0).path("title").asText("");
@@ -43,5 +47,14 @@ public class OpenLibraryAdapter implements ResourceProvider {
             return new StudyResource(title);
         } catch (ResourceNotFoundException exception) { throw exception; }
         catch (Exception exception) { throw new UpstreamUnavailableException(exception); }
+    }
+
+    private String recommendedSearchQuery(String subject) {
+        return switch (subject.trim().toLowerCase()) {
+            case "computer science" -> "Clean Code Robert C. Martin";
+            case "mathematics" -> "The Joy of x Steven Strogatz";
+            case "biology" -> "Campbell Biology";
+            default -> subject;
+        };
     }
 }

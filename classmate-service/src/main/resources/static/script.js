@@ -39,7 +39,15 @@ resourceForm.addEventListener('submit', async (event) => {
         title.textContent = resource.title;
         resourceResult.append('Recommended book: ', title);
     } catch (error) {
-        setStatus(resourceStatus, error.message, 'error');
+        if (error.code === 'SUBJECT_NOT_FOUND') {
+            setStatus(resourceStatus, 'Subject not found. Try another subject.');
+        } else if (error.code === 'RESOURCE_NOT_FOUND') {
+            setStatus(resourceStatus, 'No study resources found. Try another subject.');
+        } else if (error.code === 'UPSTREAM_UNAVAILABLE') {
+            setStatus(resourceStatus, 'Study resources are temporarily unavailable. Please try again later.', 'error');
+        } else {
+            setStatus(resourceStatus, 'The study resource request could not be completed.', 'error');
+        }
     }
 });
 
@@ -62,15 +70,19 @@ function createStudentCard(student) {
 
 async function connectWithStudent(student, button) {
     button.disabled = true;
+    button.classList.add('loading');
     button.textContent = 'Connecting...';
     setStatus(classmateStatus, `Sending a connection request to ${student.name}...`);
     try {
         const response = await fetch(`/api/connections/${encodeURIComponent(student.id)}`, { method: 'POST' });
         await readResponse(response);
         if (response.status !== 202) throw new Error('The connection request was not accepted.');
-        button.textContent = 'Connected';
+        button.classList.remove('loading');
+        button.classList.add('completed');
+        button.textContent = '✓ Request sent';
         setStatus(classmateStatus, `Connection request for ${student.name} accepted.`, 'success');
     } catch (error) {
+        button.classList.remove('loading');
         button.disabled = false;
         button.textContent = 'Connect';
         setStatus(classmateStatus, error.message, 'error');
@@ -80,7 +92,9 @@ async function connectWithStudent(student, button) {
 async function readResponse(response) {
     const body = await response.json().catch(() => ({}));
     if (!response.ok) {
-        throw new Error(body.error ? `${body.error}: ${body.message}` : 'The request could not be completed.');
+        const error = new Error(body.message || 'The request could not be completed.');
+        error.code = body.error;
+        throw error;
     }
     return body;
 }

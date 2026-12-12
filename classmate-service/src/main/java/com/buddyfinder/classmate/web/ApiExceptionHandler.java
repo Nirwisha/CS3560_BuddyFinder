@@ -12,6 +12,7 @@ import java.util.Map;
 public class ApiExceptionHandler {
     @ExceptionHandler(InvalidMatchTypeException.class) ResponseEntity<?> invalidMatch(InvalidMatchTypeException e) { return error(HttpStatus.BAD_REQUEST, "INVALID_MATCH_TYPE", e); }
     @ExceptionHandler(ResourceNotFoundException.class) ResponseEntity<?> resourceNotFound(ResourceNotFoundException e) { return error(HttpStatus.NOT_FOUND, "RESOURCE_NOT_FOUND", e); }
+    @ExceptionHandler(SubjectNotFoundException.class) ResponseEntity<?> subjectNotFound(SubjectNotFoundException e) { return error(HttpStatus.NOT_FOUND, "SUBJECT_NOT_FOUND", e); }
     @ExceptionHandler(UpstreamUnavailableException.class) ResponseEntity<?> upstream(UpstreamUnavailableException e) { return error(HttpStatus.BAD_GATEWAY, "UPSTREAM_UNAVAILABLE", e); }
     @ExceptionHandler(StudentNotFoundException.class) ResponseEntity<?> student(StudentNotFoundException e) { return error(HttpStatus.NOT_FOUND, "STUDENT_NOT_FOUND", e); }
     @ExceptionHandler(BrokerUnavailableException.class) ResponseEntity<?> broker(BrokerUnavailableException e) { return error(HttpStatus.SERVICE_UNAVAILABLE, "BROKER_UNAVAILABLE", e); }

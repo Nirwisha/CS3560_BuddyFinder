@@ -162,55 +162,6 @@ and a notification is displayed.
 ## UML Class Diagram
 ![Class Diagram](diagrams/class-diagram.png)
 
-## Packaging Information
-```text
-classmate-service/
-    src/main/resources/static/
-        index.html
-        style.css
-        script.js
-    web/
-        ClassmateController
-        ApiExceptionHandler
-
-    application/
-        ClassmateService
-
-    domain/
-        Student
-        StudentCatalog
-        MatchingStrategy
-        SubjectMatchingStrategy
-        NameMatchingStrategy
-        MatchingStrategyFactory
-        StudyResource
-        ResourceProvider
-        ConnectionRequest
-        ConnectionRequestBuilder
-        ConnectionPublisher
-
-    infrastructure/
-        OpenLibraryAdapter
-        CachedResourceProxy
-        RabbitConnectionPublisher
-        RabbitConfig
-
-notification-service/
-    application/
-        NotificationService
-
-    domain/
-        ConnectionRequest
-        ConnectionObserver
-
-    infrastructure/
-        ConnectionConsumer
-        NotificationObserver
-        RabbitConfig
-```
-
-Each service contains its own Spring Boot application entry point.
-
 ## REST API
 | Method | Endpoint | Description |
 |---|---|---|
