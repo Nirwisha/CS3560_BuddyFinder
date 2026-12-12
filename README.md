@@ -1,24 +1,19 @@
 # Buddy Finder
 
 ## Project Context
-Buddy Finder is an application designed to help students
-find classmates with similar academic interests. The application
-allows users to search for classmates, find study resources
-related to a subject, and send simulated connection requests.
-The application uses predefined fictional student profiles
-and does not require real student accounts.
+Buddy Finder is designed to help students find classmates 
+with similar academic interests. The application allows users 
+to search for classmates, find study resources related to a
+subject, and send simulated connection requests. The application 
+uses predefined fictional student profiles.
 
 ## Architecture
-Distributed application implemented in Java using Spring Boot,
-consisting of two independently running services that communicate
-through RabbitMQ.The distributed architecture separates classmate
-matching and connection notifications, allowing each service to
-operate independently. The Classmate Service also provides a lightweight web interface
-implemented using HTML, CSS, and JavaScript. The interface
-communicates with the existing REST API, allowing users to
-search for classmates, find study resources, and send
-connection requests through a web browser.
-![Distributed Architecture](diagrams/architecture.png)
+It is implemented in Java using Spring Boot, and consists of two
+independent running services that communicate through RabbitMQ.
+It separates classmate matching and connection notifications. The user
+will interact with a webpage implemented using HTML, CSS, and JavaScript.
+The interferface communicates with the existing REST API, so all user
+actions can be done through the web page.
 
 | Component | Responsibility | Port |
 |---|---|---|
@@ -224,3 +219,23 @@ The initial AI-generated code was refactored according to Clean Code.
 | Observer notification inside process() | Extracted notifyObservers() | Makes notification logic easier to understand |
 | Ambiguous variable and method names | Added more descriptive names | Clarity |
 | Inconsistent formatting | Consistent braces, spacing, and indentation | Makes the code easier to read, navigate, and review. |
+
+## Testing
+JUnit 5 was used to implement unit tests and acceptance tests.
+
+### Unit Tests
+Classmate Service:
+- ClassmateServiceTest
+- RabbitConnectionPublisherTest
+- OpenLibraryAdapterTest
+- CachedResourceProxyTest
+- ConnectionRequestBuilderTest
+- SubjectMatchingStrategyTest
+- StudentCatalogTest
+- NameMatchingStrategyTest
+- MatchingStrategyFactoryTest
+
+Notification Service:
+- NotificationServiceTest
+- NotificationObserverTest
+- ConnectionConsumerTest
