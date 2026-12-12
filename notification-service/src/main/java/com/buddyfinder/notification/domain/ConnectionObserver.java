@@ -1,3 +1,5 @@
 package com.buddyfinder.notification.domain;
 
-public interface ConnectionObserver { void update(ConnectionRequest request); }
+public interface ConnectionObserver {
+    void update(ConnectionRequest request);
+}

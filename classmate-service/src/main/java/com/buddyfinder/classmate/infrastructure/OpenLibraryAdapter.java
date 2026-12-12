@@ -14,18 +14,18 @@ import org.springframework.web.client.RestTemplate;
 
 import java.time.Duration;
 
-// Adapter translates Open Library's JSON contract into the domain model.
 @Component
 public class OpenLibraryAdapter implements ResourceProvider {
     private final RestTemplate restTemplate;
     private final String baseUrl;
 
-    public OpenLibraryAdapter(RestTemplateBuilder builder,
-                              @Value("${app.open-library.base-url}") String baseUrl,
-                              @Value("${app.open-library.connect-timeout-ms}") long connectTimeout,
-                              @Value("${app.open-library.read-timeout-ms}") long readTimeout) {
+    public OpenLibraryAdapter(
+            RestTemplateBuilder restTemplateBuilder,
+            @Value("${app.open-library.base-url}") String baseUrl,
+            @Value("${app.open-library.connect-timeout-ms}") long connectTimeout,
+            @Value("${app.open-library.read-timeout-ms}") long readTimeout) {
         this.baseUrl = baseUrl;
-        this.restTemplate = builder.requestFactory(() -> {
+        this.restTemplate = restTemplateBuilder.requestFactory(() -> {
             SimpleClientHttpRequestFactory factory = new SimpleClientHttpRequestFactory();
             factory.setConnectTimeout(Duration.ofMillis(connectTimeout));
             factory.setReadTimeout(Duration.ofMillis(readTimeout));
@@ -37,16 +37,31 @@ public class OpenLibraryAdapter implements ResourceProvider {
     public StudyResource findResource(String subject) {
         try {
             String searchQuery = recommendedSearchQuery(subject);
-            ResponseEntity<JsonNode> apiResponse = restTemplate.getForEntity(
-                    baseUrl + "?q={subject}&limit=1", JsonNode.class, searchQuery);
-            JsonNode response = apiResponse.getBody();
-            JsonNode docs = response == null ? null : response.path("docs");
-            if (docs == null || !docs.isArray() || docs.isEmpty()) throw new ResourceNotFoundException(subject);
-            String title = docs.get(0).path("title").asText("");
-            if (title.isBlank()) throw new ResourceNotFoundException(subject);
-            return new StudyResource(title);
-        } catch (ResourceNotFoundException exception) { throw exception; }
-        catch (Exception exception) { throw new UpstreamUnavailableException(exception); }
+            JsonNode response = fetchBookData(searchQuery);
+            return parseStudyResource(response, subject);
+        } catch (ResourceNotFoundException exception) {
+            throw exception;
+        } catch (Exception exception) {
+            throw new UpstreamUnavailableException(exception);
+        }
+    }
+
+    private JsonNode fetchBookData(String searchQuery) {
+        ResponseEntity<JsonNode> apiResponse = restTemplate.getForEntity(
+                baseUrl + "?q={subject}&limit=1", JsonNode.class, searchQuery);
+        return apiResponse.getBody();
+    }
+
+    private StudyResource parseStudyResource(JsonNode response, String subject) {
+        JsonNode bookDocuments = response == null ? null : response.path("docs");
+        if (bookDocuments == null || !bookDocuments.isArray() || bookDocuments.isEmpty()) {
+            throw new ResourceNotFoundException(subject);
+        }
+        String title = bookDocuments.get(0).path("title").asText("");
+        if (title.isBlank()) {
+            throw new ResourceNotFoundException(subject);
+        }
+        return new StudyResource(title);
     }
 
     private String recommendedSearchQuery(String subject) {

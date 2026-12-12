@@ -10,24 +10,36 @@ import org.springframework.stereotype.Component;
 @Component
 public class RabbitConnectionPublisher implements ConnectionPublisher {
     private final RabbitTemplate rabbitTemplate;
-    private final String queue;
+    private final String queueName;
     private final long confirmationTimeoutMs;
 
-    public RabbitConnectionPublisher(RabbitTemplate rabbitTemplate,
-                                     @Value("${app.rabbit.queue}") String queue,
-                                     @Value("${app.rabbit.confirmation-timeout-ms}") long confirmationTimeoutMs) {
+    public RabbitConnectionPublisher(
+            RabbitTemplate rabbitTemplate,
+            @Value("${app.rabbit.queue}") String queueName,
+            @Value("${app.rabbit.confirmation-timeout-ms}") long confirmationTimeoutMs) {
         this.rabbitTemplate = rabbitTemplate;
-        this.queue = queue;
+        this.queueName = queueName;
         this.confirmationTimeoutMs = confirmationTimeoutMs;
     }
-    @Override public void publish(ConnectionRequest request) {
+
+    @Override
+    public void publish(ConnectionRequest request) {
         try {
-            Boolean confirmed = rabbitTemplate.invoke(operations -> {
-                operations.convertAndSend(queue, request);
-                return operations.waitForConfirms(confirmationTimeoutMs);
-            });
-            if (!Boolean.TRUE.equals(confirmed)) throw new BrokerUnavailableException(new IllegalStateException("Publisher confirmation failed"));
-        } catch (BrokerUnavailableException exception) { throw exception; }
-        catch (RuntimeException exception) { throw new BrokerUnavailableException(exception); }
+            boolean publicationConfirmed = publishAndWaitForConfirmation(request);
+            if (!publicationConfirmed) {
+                throw new BrokerUnavailableException(new IllegalStateException("Publisher confirmation failed"));
+            }
+        } catch (BrokerUnavailableException exception) {
+            throw exception;
+        } catch (RuntimeException exception) {
+            throw new BrokerUnavailableException(exception);
+        }
+    }
+
+    private boolean publishAndWaitForConfirmation(ConnectionRequest request) {
+        return Boolean.TRUE.equals(rabbitTemplate.invoke(operations -> {
+            operations.convertAndSend(queueName, request);
+            return operations.waitForConfirms(confirmationTimeoutMs);
+        }));
     }
 }

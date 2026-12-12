@@ -14,9 +14,26 @@ public class StudentCatalog {
             new Student("S-4", "Taylor", "Biology"),
             new Student("S-5", "Casey", "Mathematics"));
 
-    public List<Student> findAll() { return students; }
+    public List<Student> findAll() {
+        return students;
+    }
+
+    public boolean subjectExists(String subject) {
+        return students.stream()
+                .anyMatch(student -> student.subject().equalsIgnoreCase(subject.trim()));
+    }
+
     public Optional<Student> findById(String id) {
-        String normalizedId = id.matches("\\d+") ? "S-" + id : id;
-        return students.stream().filter(s -> s.id().equalsIgnoreCase(normalizedId)).findFirst();
+        String normalizedStudentId = normalizeStudentId(id);
+        return students.stream()
+                .filter(student -> student.id().equalsIgnoreCase(normalizedStudentId))
+                .findFirst();
+    }
+
+    private String normalizeStudentId(String id) {
+        if (id.matches("\\d+")) {
+            return "S-" + id;
+        }
+        return id;
     }
 }

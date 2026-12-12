@@ -8,7 +8,13 @@ import org.springframework.stereotype.Component;
 @Component
 public class ConnectionConsumer {
     private final NotificationService notificationService;
-    public ConnectionConsumer(NotificationService notificationService) { this.notificationService = notificationService; }
+
+    public ConnectionConsumer(NotificationService notificationService) {
+        this.notificationService = notificationService;
+    }
+
     @RabbitListener(queues = "${app.rabbit.queue}")
-    public void receive(ConnectionRequest request) { notificationService.process(request); }
+    public void receive(ConnectionRequest request) {
+        notificationService.processConnectionRequest(request);
+    }
 }

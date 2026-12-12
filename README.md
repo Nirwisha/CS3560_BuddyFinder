@@ -212,3 +212,15 @@ and displays a simulated notification.
 
 ## UML Sequence Diagram
 ![Sequence Diagram](diagrams/sequence-diagram.png)
+
+## Refactoring
+The initial AI-generated code was refactored according to Clean Code.
+
+| **Before** | **After** | **Benefit** |
+|---|---|---|
+| Subject validation inside ClassmateService | Moved validation into StudentCatalog | Separates class responsibilities |
+| Multiple operations inside findResource() | Extracted smaller methods | Makes each operation easier to understand and maintain |
+| Publishing and confirmation logic combined with error handling | Extracted publishAndWaitForConfirmation() | Separates publishing operations from error handling |
+| Observer notification inside process() | Extracted notifyObservers() | Makes notification logic easier to understand |
+| Ambiguous variable and method names | Added more descriptive names | Clarity |
+| Inconsistent formatting | Consistent braces, spacing, and indentation | Makes the code easier to read, navigate, and review. |
